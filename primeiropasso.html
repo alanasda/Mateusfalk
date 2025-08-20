@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Desafio Primeira Venda – Quiz</title>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-1: #0f172a;
+      --bg-2: #111827;
+      --primary: #7c3aed;
+      --primary-2: #22d3ee;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --glass: rgba(255,255,255,0.08);
+      --glass-stroke: rgba(255,255,255,0.15);
+      --success: #22c55e;
+      --danger: #ef4444;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 22px;
+      --radius-lg: 28px;
+      --ease: cubic-bezier(.2,.8,.2,1);
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: 'Open Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', 'Ubuntu', 'Cantarell', 'Droid Sans', 'Liberation Sans', sans-serif;
+      color: var(--text);
+      background: radial-gradient(1200px 800px at 80% 10%, #1e293b 0%, #0b1020 45%, #070a14 100%);
+      overflow-x: hidden;
+    }
+    .liquid { position: fixed; inset: 0; z-index: -2; overflow: hidden; filter: blur(40px) saturate(140%); }
+    .blob { position: absolute; border-radius: 50%; opacity: .7; mix-blend-mode: screen;
+      background: radial-gradient(circle at 30% 30%, rgba(124,58,237,.8), rgba(34,211,238,.25));
+      animation: float 22s var(--ease) infinite; }
+    .blob.blob-1 { width: 520px; height: 520px; left: -120px; top: -120px; animation-delay: -4s; }
+    .blob.blob-2 { width: 420px; height: 420px; right: -100px; top: 20vh; animation-delay: -10s; }
+    .blob.blob-3 { width: 560px; height: 560px; left: 30vw; bottom: -180px; animation-delay: -7s; }
+    @keyframes float {
+      0%   { transform: translateY(0) translateX(0) scale(1); }
+      33%  { transform: translateY(-40px) translateX(30px) scale(1.05); }
+      66%  { transform: translateY(20px) translateX(-20px) scale(.98); }
+      100% { transform: translateY(0) translateX(0) scale(1); }
+    }
+    .wrap { min-height: 100dvh; display: grid; place-items: center; padding: 24px; }
+    .card { width: 100%; max-width: 840px; position: relative;
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+      border: 1px solid var(--glass-stroke);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius-lg);
+      backdrop-filter: blur(12px) saturate(130%);
+      padding: 28px; isolation: isolate; }
+    .header { display:flex; align-items:center; gap:14px; margin-bottom: 18px; }
+    .logo { width: 44px; height: 44px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      display:grid; place-items:center; font-weight:800; color:#0b1020;
+      box-shadow: 0 8px 20px rgba(124,58,237,.25); }
+    .title { font-size: clamp(20px, 2.4vw, 28px); font-weight: 800; }
+    .subtitle { color: var(--muted); font-size: 14px; }
+    .progress { margin: 10px 0 18px; height: 10px; background: rgba(255,255,255,.06);
+      border-radius: 999px; overflow: hidden; border: 1px solid rgba(255,255,255,.12); }
+    .bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary), var(--primary-2));
+      transition: width .6s var(--ease); }
+    .step { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .question { background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border: 1px solid rgba(255,255,255,.12); border-radius: var(--radius);
+      padding: 22px; margin-bottom: 18px; }
+    .q-title { font-size: clamp(18px, 2.2vw, 22px); font-weight: 700; }
+    .q-media { margin-top: 16px; border-radius: 16px; overflow: hidden; border: 1px dashed rgba(255,255,255,.18); }
+    .options { display: grid; gap: 12px; margin-top: 18px; }
+    .btn-option { width: 100%; text-align: left; padding: 16px 18px; border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.16);
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+      color: var(--text); font-weight: 600; cursor: pointer; position: relative; overflow: hidden;
+      transition: transform .15s var(--ease), border-color .2s var(--ease), background .2s var(--ease); }
+    .btn-option:hover { transform: translateY(-1px); border-color: rgba(255,255,255,.28); }
+    .btn-option:active { transform: translateY(0px) scale(.99); }
+    .btn-option .pulse { position:absolute; inset: -2px; background: radial-gradient(120px 120px at var(--x,50%) var(--y,50%), rgba(34,211,238,.25), transparent 60%);
+      opacity: 0; transition: opacity .3s var(--ease); }
+    .btn-option:hover .pulse { opacity: 1; }
+    .footer { display:flex; align-items:center; justify-content: space-between; margin-top: 18px; gap: 12px; }
+    .btn-nav { padding: 12px 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,.18);
+      background: rgba(255,255,255,.04); color: var(--text); cursor: pointer; font-weight: 600;
+      transition: transform .15s var(--ease), border-color .2s var(--ease), background .2s var(--ease); }
+    .btn-nav:hover { transform: translateY(-1px); border-color: rgba(255,255,255,.28); }
+    .btn-nav:active { transform: translateY(0) scale(.99); }
+    .loading { display:none; text-align:center; padding: 32px; border-radius: var(--radius);
+      border: 1px solid rgba(255,255,255,.12);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      margin-top: 10px; }
+    .loadbar { height: 12px; border-radius: 999px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); overflow:hidden; }
+    .loadbar > div { height: 100%; width: 0; background: linear-gradient(90deg, var(--primary), var(--primary-2)); animation: load 2.8s var(--ease) forwards; }
+    @keyframes load { to { width: 100%; } }
+    .result { display:none; text-align: center; padding: 28px; }
+    .result h3 { font-size: clamp(20px, 2.2vw, 26px); margin: 6px 0 6px; }
+    .result p { color: var(--muted); margin: 6px 0 16px; }
+    .cta { display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:#0b1020;
+      background: linear-gradient(135deg, var(--primary-2), var(--primary));
+      padding: 14px 18px; border-radius: 14px; font-weight: 800; letter-spacing: .2px; box-shadow: 0 10px 24px rgba(124,58,237,.25);
+      transition: transform .15s var(--ease), filter .2s var(--ease); }
+    .cta:hover { transform: translateY(-1px); filter: brightness(1.05); }
+  </style>
+</head>
+<body>
+  <div class="liquid" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+  <div class="wrap">
+    <main class="card">
+      <div class="header">
+        <div class="logo">DPV</div>
+        <div>
+          <div class="title">Desafio Primeira Venda</div>
+          <div class="subtitle">Quiz interativo</div>
+        </div>
+      </div>
+      <div class="step" id="stepText">Pergunta 1 de 7</div>
+      <div class="progress"><div class="bar" id="progressBar"></div></div>
+      <section class="question">
+        <div class="q-title" id="qTitle">Carregando…</div>
+        <div class="q-media" id="qMedia" style="display:none">
+          <img src="https://i.ibb.co/0prSv4hJ/IMG-8066-PNG.jpg" alt="Print de autoridade sobre jovens milionários com a internet" />
+        </div>
+        <div class="options" id="qOptions"></div>
+      </section>
+      <div class="footer">
+        <button class="btn-nav" id="btnBack" type="button" disabled>← Voltar</button>
+        <span class="subtitle" id="progressHint">Selecione uma opção para avançar</span>
+      </div>
+      <div class="loading" id="loadingBox">
+        <p style="margin-top:0; font-weight:700">Entendendo suas respostas e procurando o melhor caminho para você…</p>
+        <div class="loadbar"><div></div></div>
+      </div>
+      <section class="result" id="resultBox">
+        <div style="font-size:40px; line-height:1">✅</div>
+        <h3>Pronto. Seu perfil foi analisado.</h3>
+        <p>Você demonstrou motivação e clareza para dar o primeiro passo. Agora é sobre ter o método certo e aplicá-lo com consistência.</p>
+        <a class="cta" id="ctaBtn" href="https://pay.kirvano.com/1807e516-f18e-4e7e-9992-0b756895f45d?aff=03964777-ce68-4250-95bc-95226371bd2b" target="_blank" rel="noopener">
+          Entrar no Desafio Primeira Venda →
+        </a>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      { id: 'idade', title: 'Você tem…', options: ['Menos de 24 anos', '24 anos ou mais'] },
+      { id: 'identificacao', title: 'Qual dessas opções mais representa você hoje?', options: ['Quero começar, mas não sei por onde', 'Já tentei, mas ainda não consegui vender', 'Já faço vendas, mas sem consistência'] },
+      { id: 'motivacao', title: 'O que mais te motivaria a conquistar sua primeira venda online?', options: ['Ter uma fonte de renda extra', 'Sentir orgulho por ter conseguido', 'Ganhar mais confiança para seguir', 'Mostrar para minha família que é possível'] },
+      { id: 'autoridade', title: 'Jovens como ele vendem todos os dias na Internet, você acha que é verdade?', media: true, options: ['Sim, acredito', 'Quero acreditar, mas ainda tenho dúvidas', 'Não sei'] },
+      { id: 'dor', title: 'Qual dessas dificuldades mais trava você hoje?', options: ['Não sei por onde começar', 'Medo de dar errado', 'Falta de método simples', 'Não acreditar que funciona de verdade'] },
+      { id: 'futuro', title: 'Se você já tivesse feito sua primeira venda, como se sentiria?', options: ['Realizado(a)', 'Motivado(a)', 'Confiante para continuar', 'Aliviado(a) por ter dado certo'] },
+      { id: 'fechamento', title: 'Você gostaria de receber o mesmo método que já ajudou iniciantes comuns a conquistar a primeira venda online?', options: ['Sim, quero acesso', 'Prefiro esperar'] }
+    ];
+
+    let step = 0;
+    const answers = {};
+    const qTitle = document.getElementById('qTitle');
+    const qOptions = document.getElementById('qOptions');
+    const qMedia = document.getElementById('qMedia');
+    const stepText = document.getElementById('stepText');
+    const progressBar = document.getElementById('progressBar');
+    const btnBack = document.getElementById('btnBack');
+    const loadingBox = document.getElementById('loadingBox');
+    const resultBox = document.getElementById('resultBox');
+
+    function renderStep() {
+      const total = QUESTIONS.length;
+      const current = QUESTIONS[step];
+      stepText.textContent = `Pergunta ${step + 1} de ${total}`;
+      progressBar.style.width = `${((step) / (total)) * 100}%`;
+      qTitle.textContent = current.title;
+      qMedia.style.display = current.media ? '' : 'none';
+      qOptions.innerHTML = '';
+      current.options.forEach((label) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-option';
+        btn.innerHTML = `<span>${label}</span><span class="pulse"></span>`;
+        btn.addEventListener('pointermove', (e) => {
+          const rect = btn.getBoundingClientRect();
+          const x = ((e.clientX - rect.left) / rect.width) * 100;
+          const y = ((e.clientY - rect.top) / rect.height) * 100;
+          btn.style.setProperty('--x', x + '%');
+          btn.style.setProperty('--y', y + '%');
+        });
+        btn.addEventListener('click', () => selectOption(current.id, label));
+        qOptions.appendChild(btn);
+      });
+      btnBack.disabled = step === 0;
+    }
+
+    function selectOption(qid, value){
+      answers[qid] = value;
+      qOptions.querySelectorAll('.btn-option').forEach(el => {
+        el.style.borderColor = 'rgba(34,211,238,.45)';
+        setTimeout(() => el.style.borderColor = 'rgba(255,255,255,.16)', 220);
+      });
+      const lastIndex = QUESTIONS.length - 1;
+      if (step < lastIndex) {
+        step++;
+        setTimeout(renderStep, 160);
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function finishQuiz(){
+      progressBar.style.width = '100%';
+      loadingBox.style.display = 'block';
+      const hint = document.getElementById('progressHint');
+      if (answers.motivacao) {
+        hint.textContent = `Foco: ${answers.motivacao}. Estamos montando seu melhor caminho…`;
+      } else {
+        hint.textContent = 'Estamos montando seu melhor caminho…';
+      }
+      setTimeout(() => {
+        loadingBox.style.display = 'none';
+        showResult();
+      }, 3000);
+    }
+
+    function showResult(){
+      resultBox.style.display = 'block';
+      const resultP = resultBox.querySelector('p');
+      const sentimento = answers.futuro || 'motivação';
+      resultP.textContent = `Você demonstrou ${sentimento.toLowerCase()} para dar o primeiro passo. Agora é sobre ter o método certo e aplicá-lo com consistência.`;
+      resultBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    btnBack.addEventListener('click', () => {
+      if (step > 0) { step--; renderStep(); }
+    });
+
+    renderStep();
+  </script>
+</body>
+</html>
